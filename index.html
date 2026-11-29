@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prototype MyTelkomsel - Redesign UX</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Palet merah ke maroon
+    tailwind.config = { theme: { extend: { colors: { red: {
+      50:'#FFF3F2',100:'#FFE1DF',200:'#FFC5C1',300:'#FF9A94',400:'#F8605B',
+      500:'#F23A3E',600:'#EC2028',700:'#B3131A',800:'#7A1F2E',900:'#4A0E1A'
+    } } } } };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F4EFEC;
+    }
+    .phone-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes pulseSync {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.2); }
+    }
+    .sync-dot {
+      animation: pulseSync 2s infinite ease-in-out;
+    }
+    @keyframes spinFast {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-once {
+      animation: spinFast 0.65s ease-in-out;
+    }
+
+    /* Tema merah-maroon dan gold */
+    .bg-\[\#7A1F2E\] { background-image: linear-gradient(135deg, #EC2028 0%, #B3131A 50%, #7A1F2E 100%); }
+    button.bg-\[\#7A1F2E\]:hover { filter: brightness(1.12); }
+    #status-bar.bg-\[\#7A1F2E\] { background: #EC2028; }
+    #screen-home p.text-red-100 { color: #FFD76A; }
+    .btn-gold { background: linear-gradient(135deg, #FFE08A 0%, #F5C451 50%, #D99A1E 100%); color: #120C0D; }
+    .btn-gold:hover { filter: brightness(1.06); }
+    .bar-footer { background: #FFF8EC; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start py-4 px-3 sm:px-6 gap-5 text-slate-800">
+
+  <!-- =========================================================================
+       TAMPILAN VISUAL ALUR PENGGUNA (USER FLOW) INTERAKTIF DI LUAR BINGKAI HP
+  ========================================================================== -->
+  <header class="w-full max-w-5xl bg-white rounded-3xl shadow-md border border-slate-200/80 p-4 sm:p-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-[#7A1F2E] flex items-center justify-center text-white font-extrabold text-lg shadow-sm">
+          T
+        </div>
+        <div>
+          <h1 class="font-extrabold text-slate-900 text-base sm:text-lg leading-tight">
+            Alur Pengguna (User Flow) — Redesign MyTelkomsel
+          </h1>
+          <p class="text-xs text-slate-500">Langkah aktif otomatis berubah mengikuti interaksi Anda di dalam layar ponsel</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="px-3 py-1 rounded-full bg-red-50 text-[#7A1F2E] border border-red-100 text-xs font-bold">
+          3 Layar Utama + Sinkronisasi
+        </span>
+      </div>
+    </div>
+
+    <!-- Stepper Horizontal User Flow (4 Langkah) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <button onclick="jumpFlow(1)" id="flow-step-1" class="flow-step flex items-center gap-3 p-3 rounded-2xl border-2 border-[#7A1F2E] bg-red-50/70 text-left transition-all cursor-pointer">
+        <span id="flow-num-1" class="w-7 h-7 shrink-0 rounded-full bg-[#7A1F2E] text-white text-xs font-extrabold flex items-center justify-center">1</span>
+        <div class="min-w-0">
+          <p class="text-xs font-extrabold text-slate-900 truncate">Login OTP WhatsApp</p>
+          <p class="text-[11px] text-slate-500 truncate">Anti-loading & sesi aman</p>
+        </div>
+      </button>
+
+      <button onclick="jumpFlow(2)" id="flow-step-2" class="flow-step flex items-center gap-3 p-3 rounded-2xl border border-slate-200 bg-slate-50 text-left transition-all cursor-pointer hover:bg-slate-100">
+        <span id="flow-num-2" class="w-7 h-7 shrink-0 rounded-full bg-slate-200 text-slate-600 text-xs font-extrabold flex items-center justify-center">2</span>
+        <div class="min-w-0">
+          <p class="text-xs font-extrabold text-slate-800 truncate">Beranda Ringkas</p>
+          <p class="text-[11px] text-slate-500 truncate">Cek kuota & masa aktif</p>
+        </div>
+      </button>
+
+      <button onclick="jumpFlow(3)" id="flow-step-3" class="flow-step flex items-center gap-3 p-3 rounded-2xl border border-slate-200 bg-slate-50 text-left transition-all cursor-pointer hover:bg-slate-100">
+        <span id="flow-num-3" class="w-7 h-7 shrink-0 rounded-full bg-slate-200 text-slate-600 text-xs font-extrabold flex items-center justify-center">3</span>
+        <div class="min-w-0">
+          <p class="text-xs font-extrabold text-slate-800 truncate">Pilih Paket & Promo</p>
+          <p class="text-[11px] text-slate-500 truncate">Kuota, masa aktif & voucher</p>
+        </div>
+      </button>
+
+      <div id="flow-step-4" class="flow-step flex items-center gap-3 p-3 rounded-2xl border border-slate-200 bg-slate-50 text-left transition-all">
+        <span id="flow-num-4" class="w-7 h-7 shrink-0 rounded-full bg-slate-200 text-slate-600 text-xs font-extrabold flex items-center justify-center">4</span>
+        <div class="min-w-0">
+          <p class="text-xs font-extrabold text-slate-800 truncate">Konfirmasi Sinkronisasi</p>
+          <p class="text-[11px] text-slate-500 truncate">Update real-time ke beranda</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       AREA UTAMA: BINGKAI PONSEL + RINGKASAN KODE PROMO UNTUK TESTING
+  ========================================================================== -->
+  <div class="w-full max-w-5xl flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6">
+
+    <!-- BINGKAI PERANGKAT MOBILE (392 x 820) -->
+    <main class="relative w-full max-w-[392px] h-[800px] sm:h-[824px] bg-[#FAF7F5] rounded-[44px] shadow-2xl border-[8px] border-slate-900 overflow-hidden flex flex-col shrink-0">
+
+      <!-- Status Bar Ponsel -->
+      <div id="status-bar" class="px-6 pt-3 pb-2 flex items-center justify-between text-xs font-semibold z-20 bg-white text-slate-800 select-none">
+        <span>15:55</span>
+        <div class="w-24 h-5 bg-slate-900 rounded-full"></div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-bold">5G</span>
+          <div class="w-5 h-2.5 border border-current rounded-sm p-[1px] flex items-center">
+            <div class="w-3.5 h-full bg-current rounded-[1px]"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           LAYAR 1: LOGIN & OTP VIA WHATSAPP
+      ====================================================================== -->
+      <section id="screen-login" class="flex-1 flex flex-col bg-white px-6 pt-4 pb-7 overflow-y-auto phone-scroll">
+        <div>
+          <!-- Header Brand -->
+          <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#EC2028] via-[#B3131A] to-[#5A1220] flex items-center justify-center text-white font-extrabold text-xl shadow-md shadow-red-200">
+                T
+              </div>
+              <span class="font-extrabold text-xl tracking-tight text-slate-900">MyTelkomsel</span>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-red-50 text-[#7A1F2E] border border-red-100 text-[10px] font-bold">
+              Tampilan Fresh
+            </span>
+          </div>
+
+          <!-- Sambutan Bersih -->
+          <div class="mb-4">
+            <h2 class="text-xl font-extrabold text-slate-900 leading-snug">Masuk Lebih Cepat & Stabil</h2>
+            <div class="w-10 h-0.5 bg-[#F5C451] my-2"></div>
+            <p class="text-xs text-slate-600">Masukkan nomor, terima kode, langsung masuk.</p>
+          </div>
+
+          <!-- Form Nomor HP -->
+          <div class="space-y-4">
+            <div>
+              <label for="phone-input" class="block text-sm font-bold text-slate-800 mb-2">
+                Nomor Telkomsel
+              </label>
+              <div class="relative flex items-center">
+                <span class="absolute left-4 text-base font-bold text-slate-500">+62</span>
+                <input
+                  id="phone-input"
+                  type="tel"
+                  value=""
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="Masukkan nomor HP"
+                  class="w-full pl-14 pr-4 py-4 text-lg font-extrabold text-slate-900 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:outline-none focus:border-[#7A1F2E] focus:bg-white transition-all"
+                />
+              </div>
+            </div>
+
+            <!-- Pilihan Metode OTP -->
+            <div>
+              <p class="text-sm font-bold text-slate-800 mb-2">Kirim Kode OTP Melalui</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" id="otp-method-wa" onclick="selectOtpMethod('wa')" class="rounded-xl py-2.5 text-xs font-bold text-center transition-all cursor-pointer border-2 border-[#7A1F2E] bg-red-50 text-[#7A1F2E]">WhatsApp</button>
+                <button type="button" id="otp-method-sms" onclick="selectOtpMethod('sms')" class="rounded-xl py-2.5 text-xs font-bold text-center transition-all cursor-pointer border border-slate-200 bg-white text-slate-600">SMS</button>
+              </div>
+            </div>
+          </div>
+        <!-- Panel OTP menyatu, tepat di bawah form login -->
+          <div id="modal-otp" class="hidden mt-4 rounded-3xl border border-red-100 border-t-2 border-t-[#F5C451] bg-[#FAF7F5] p-4">
+            <div class="flex items-center gap-3 mb-3">
+              <div id="otp-modal-icon" class="w-9 h-9 shrink-0 rounded-xl bg-[#7A1F2E] text-white flex items-center justify-center font-extrabold text-[11px]">WA</div>
+              <div>
+                <h3 id="otp-modal-title" class="text-sm font-extrabold text-slate-900">Kode OTP Terkirim ke WhatsApp</h3>
+                <p id="otp-modal-sub" class="text-[11px] text-slate-500">Dikirim ke 0812-3456-7890</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-6 gap-1.5 mb-2">
+              <input id="otp-1" type="text" inputmode="numeric" maxlength="1" aria-label="Digit OTP 1" class="otp-digit w-full min-w-0 h-11 text-center text-lg font-extrabold rounded-xl border-2 border-red-100 bg-white focus:border-[#7A1F2E] focus:outline-none" />
+              <input id="otp-2" type="text" inputmode="numeric" maxlength="1" aria-label="Digit OTP 2" class="otp-digit w-full min-w-0 h-11 text-center text-lg font-extrabold rounded-xl border-2 border-red-100 bg-white focus:border-[#7A1F2E] focus:outline-none" />
+              <input id="otp-3" type="text" inputmode="numeric" maxlength="1" aria-label="Digit OTP 3" class="otp-digit w-full min-w-0 h-11 text-center text-lg font-extrabold rounded-xl border-2 border-red-100 bg-white focus:border-[#7A1F2E] focus:outline-none" />
+              <input id="otp-4" type="text" inputmode="numeric" maxlength="1" aria-label="Digit OTP 4" class="otp-digit w-full min-w-0 h-11 text-center text-lg font-extrabold rounded-xl border-2 border-red-100 bg-white focus:border-[#7A1F2E] focus:outline-none" />
+              <input id="otp-5" type="text" inputmode="numeric" maxlength="1" aria-label="Digit OTP 5" class="otp-digit w-full min-w-0 h-11 text-center text-lg font-extrabold rounded-xl border-2 border-red-100 bg-white focus:border-[#7A1F2E] focus:outline-none" />
+              <input id="otp-6" type="text" inputmode="numeric" maxlength="1" aria-label="Digit OTP 6" class="otp-digit w-full min-w-0 h-11 text-center text-lg font-extrabold rounded-xl border-2 border-red-100 bg-white focus:border-[#7A1F2E] focus:outline-none" />
+            </div>
+            <div class="flex items-center justify-between mb-3 text-[11px]">
+              <span class="text-slate-600">Kode simulasi: <b class="tracking-widest">482910</b></span>
+              <button type="button" onclick="autoFillOtp()" class="font-extrabold text-[#7A1F2E] underline cursor-pointer">Isi Otomatis</button>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="closeOtpModal()" class="w-1/3 py-3 rounded-2xl border border-slate-200 bg-white text-slate-700 font-bold text-sm cursor-pointer">Batal</button>
+              <button type="button" onclick="verifyOtpAndEnter()" class="w-2/3 py-3 rounded-2xl bg-[#7A1F2E] hover:bg-[#4A0E1A] text-[#FFE08A] font-extrabold text-sm shadow-md cursor-pointer">Verifikasi & Masuk</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tombol Kirim OTP + Badge Anti-Logout saat Sinyal Lemah -->
+        <div class="pt-4 space-y-3">
+          <button
+            id="btn-send-otp"
+            onclick="openOtpModal()"
+            class="w-full py-4 rounded-2xl bg-[#7A1F2E] hover:bg-[#4A0E1A] active:scale-[0.99] text-[#FFE08A] font-extrabold text-base shadow-lg shadow-red-200 transition-all cursor-pointer"
+          >
+            Kirim Kode OTP via WhatsApp
+          </button>
+
+          <div class="flex items-center justify-center gap-2 bg-slate-50 border border-slate-200/80 rounded-xl px-3 py-2 text-xs text-slate-600 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Sesi tetap tersimpan meski sinyal lemah</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           LAYAR 2: BERANDA RINGKAS & JELAS (HANYA 1 TOMBOL BELI PAKET)
+      ====================================================================== -->
+      <section id="screen-home" class="hidden flex-1 flex flex-col bg-[#FAF7F5] overflow-hidden">
+        <!-- Header Merah Bersih (Tanpa Banner Iklan) -->
+        <div class="bg-gradient-to-b from-[#EC2028] via-[#B3131A] to-[#7A1F2E] text-white px-5 pt-3 pb-6 rounded-b-[32px] shadow-md">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <p class="text-xs text-red-100 font-medium">Nomor Anda</p>
+              <p id="display-phone" class="text-xl font-extrabold tracking-tight">0812-3456-7890</p>
+            </div>
+            <!-- Tombol Riwayat Transaksi Cepat -->
+            <button
+              onclick="openHistoryDrawer()"
+              class="flex items-center gap-1.5 bg-white/15 hover:bg-white/25 backdrop-blur-sm px-3 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+              </svg>
+              <span>Riwayat</span>
+            </button>
+          </div>
+
+          <!-- Kartu Utama: Pulsa Besar & Masa Aktif Langsung Tampil -->
+          <div class="bg-white text-slate-900 rounded-2xl p-4 shadow-lg border-t-4 border-[#F5C451]">
+            <div class="flex items-start justify-between border-b border-slate-100 pb-3.5 mb-3.5">
+              <div>
+                <p class="text-xs font-bold text-slate-500 uppercase tracking-wide">Pulsa Utama</p>
+                <p id="display-pulsa" class="text-3xl font-extrabold text-slate-900 mt-0.5 tracking-tight">Rp 50.000</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold border border-emerald-200">
+                Aktif
+              </span>
+            </div>
+
+            <!-- Masa Aktif Langsung Terlihat + Tombol + Perpanjang -->
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <p class="text-xs font-bold text-slate-500">Masa Aktif Kartu</p>
+                <div id="display-active-date" class="mt-1">
+                  <span class="block text-lg font-extrabold text-slate-900 leading-tight whitespace-nowrap">28 Des 2026</span>
+                  <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-red-50 border border-red-100 text-[11px] font-bold text-[#7A1F2E] whitespace-nowrap">Sisa 30 hari</span>
+                </div>
+              </div>
+              <button
+                onclick="navigateTo('shop', 'validity')"
+                class="shrink-0 px-3.5 py-2.5 rounded-xl btn-gold shadow-md text-xs font-extrabold transition-all cursor-pointer"
+              >
+                + Perpanjang
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Konten Scrollable Beranda -->
+        <div class="flex-1 overflow-y-auto phone-scroll px-5 pt-4 pb-6 space-y-4">
+
+          <!-- Status Sinkronisasi Real-Time + Tombol Refresh -->
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 sync-dot"></span>
+              <div>
+                <p class="text-xs font-extrabold text-emerald-900">Tersinkronisasi Real-Time</p>
+                <p id="sync-time-text" class="text-[11px] text-emerald-700 font-medium">Update terakhir: 15:55 WIB</p>
+              </div>
+            </div>
+            <button
+              onclick="manualSync()"
+              class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition-all cursor-pointer"
+            >
+              <svg id="sync-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+
+          <!-- Kartu Rincian Kuota Jelas & Teks Besar -->
+          <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80">
+            <div class="flex items-center justify-between mb-3.5">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">Rincian Kuota</h3>
+                <p class="text-xs text-slate-500">Informasi kuota langsung terurai</p>
+              </div>
+              <div class="text-right">
+                <p class="text-[11px] font-semibold text-slate-400">Total Sisa</p>
+                <p id="display-total-quota" class="text-2xl font-extrabold text-[#7A1F2E]">17,0 GB</p>
+              </div>
+            </div>
+
+            <div id="quota-breakdown-list" class="space-y-3">
+              <!-- Diisi dinamis oleh JS -->
+            </div>
+          </div>
+
+          <!-- Ringkasan Transaksi Terakhir (Klik untuk buka Drawer Riwayat) -->
+          <button
+            onclick="openHistoryDrawer()"
+            class="w-full bg-white hover:bg-slate-50 rounded-2xl p-3.5 shadow-sm border border-slate-200/80 flex items-center justify-between text-left transition-all cursor-pointer"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-extrabold text-base shrink-0">
+                ✓
+              </div>
+              <div class="min-w-0">
+                <p class="text-[11px] font-semibold text-slate-400">Transaksi Terakhir</p>
+                <p id="latest-tx-title" class="text-sm font-extrabold text-slate-900 truncate">Internet Sakti 15 GB</p>
+              </div>
+            </div>
+            <span class="text-xs font-extrabold text-[#7A1F2E] shrink-0 ml-2">Lihat Semua →</span>
+          </button>
+
+        </div>
+
+        <!-- FOOTER BERANDA: HANYA 1 TOMBOL UTAMA "BELI PAKET" -->
+        <div class="bar-footer border-t-2 border-[#F5C451] px-5 py-4">
+          <button
+            onclick="navigateTo('shop', 'all')"
+            class="w-full py-4 rounded-2xl bg-[#7A1F2E] hover:bg-[#4A0E1A] active:scale-[0.99] text-[#FFE08A] font-extrabold text-lg shadow-lg shadow-red-200 flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+            </svg>
+            <span>Beli Paket</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           LAYAR 3: BELI PAKET, PERPANJANG MASA AKTIF, LIFESTYLE & PROMO
+      ====================================================================== -->
+      <section id="screen-shop" class="hidden flex-1 flex flex-col bg-[#FAF7F5] overflow-hidden">
+        <!-- Header Layar Beli Paket -->
+        <div class="bg-white px-5 pt-3 pb-4 border-b border-slate-200/80">
+          <div class="flex items-center gap-3 mb-3.5">
+            <button onclick="navigateTo('home')" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-800 font-extrabold text-base cursor-pointer">
+              ←
+            </button>
+            <div>
+              <h2 class="text-lg font-extrabold text-slate-900">Beli Paket & Layanan</h2>
+              <p class="text-xs text-slate-500">Pilih paket lalu gunakan kode promo / voucher</p>
+            </div>
+          </div>
+
+          <!-- Tab Kategori Ringkas -->
+          <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
+            <button onclick="filterPackages('all')" id="cat-all" class="cat-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#7A1F2E] text-white transition-all cursor-pointer">
+              Semua
+            </button>
+            <button onclick="filterPackages('internet')" id="cat-internet" class="cat-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer">
+              Internet
+            </button>
+            <button onclick="filterPackages('validity')" id="cat-validity" class="cat-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer">
+              Perpanjang Masa Aktif
+            </button>
+            <button onclick="filterPackages('lifestyle')" id="cat-lifestyle" class="cat-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer">
+              Kuota + Lifestyle
+            </button>
+          </div>
+        </div>
+
+        <!-- Daftar Paket -->
+        <div id="package-list" class="flex-1 overflow-y-auto phone-scroll px-5 py-4 space-y-3.5">
+          <!-- Diisi dinamis oleh JS -->
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           MODAL 2: CHECKOUT + KODE PROMO / VOUCHER + ANIMASI SINKRONISASI
+      ====================================================================== -->
+      <div id="modal-checkout" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-30 flex items-end justify-center">
+        <div class="w-full bg-white rounded-t-[32px] p-5 shadow-2xl max-h-[92%] overflow-y-auto phone-scroll">
+          <div class="w-12 h-1.5 bg-slate-200 rounded-full mx-auto mb-3.5"></div>
+
+          <!-- STEP A: DETAIL, KODE PROMO, VOUCHER & PEMBAYARAN -->
+          <div id="checkout-step-pay" class="space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span id="checkout-badge" class="px-2.5 py-0.5 rounded-full bg-red-50 text-[#7A1F2E] text-[11px] font-extrabold">
+                  Detail Paket
+                </span>
+                <h3 id="checkout-pkg-name" class="text-lg font-extrabold text-slate-900 mt-1.5">Internet Utama 25 GB</h3>
+                <p id="checkout-pkg-desc" class="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                  20 GB Kuota Utama + 5 GB Kuota Aplikasi • 30 Hari
+                </p>
+              </div>
+              <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-bold text-sm cursor-pointer shrink-0">✕</button>
+            </div>
+
+            <!-- INPUT MANUAL KODE PROMO -->
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80">
+              <label for="promo-input" class="block text-xs font-extrabold text-slate-800 mb-2">
+                Punya Kode Promo?
+              </label>
+              <div class="flex gap-2">
+                <input
+                  id="promo-input"
+                  type="text"
+                  placeholder="Contoh: HEMAT10, PROMO5K, MHS20"
+                  class="flex-1 px-3 py-2.5 text-xs font-bold uppercase text-slate-900 bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-[#7A1F2E]"
+                />
+                <button
+                  type="button"
+                  onclick="applyManualPromo()"
+                  class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition-all cursor-pointer"
+                >
+                  Terapkan
+                </button>
+              </div>
+              <p id="promo-feedback" class="hidden text-[11px] font-bold mt-2"></p>
+
+              <!-- DAFTAR VOUCHER TERSEDIA (KLIK LANGSUNG PAKAI) -->
+              <div class="mt-3 pt-3 border-t border-slate-200/80">
+                <p class="text-[11px] font-bold text-slate-500 mb-2">Voucher Tersedia (Klik untuk pakai):</p>
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-dashed border-red-300">
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-900">Diskon Rp10.000 <span class="text-[#7A1F2E]">(HEMAT10)</span></p>
+                      <p class="text-[10px] text-slate-500">Berlaku untuk semua paket internet & lifestyle</p>
+                    </div>
+                    <button type="button" onclick="applyVoucherCode('HEMAT10')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#7A1F2E] text-[11px] font-extrabold cursor-pointer">
+                      Pakai Voucher
+                    </button>
+                  </div>
+
+                  <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-dashed border-amber-300">
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-900">Potongan Rp5.000 <span class="text-amber-700">(PROMO5K)</span></p>
+                      <p class="text-[10px] text-slate-500">Hemat untuk perpanjang masa aktif & kuota</p>
+                    </div>
+                    <button type="button" onclick="applyVoucherCode('PROMO5K')" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-extrabold cursor-pointer">
+                      Pakai Voucher
+                    </button>
+                  </div>
+
+                  <div class="flex items-center justify-between bg-white p-2.5 rounded-xl border border-dashed border-blue-300">
+                    <div>
+                      <p class="text-xs font-extrabold text-slate-900">Diskon Mahasiswa 20% <span class="text-blue-700">(MHS20)</span></p>
+                      <p class="text-[10px] text-slate-500">Potongan 20% otomatis dari harga paket</p>
+                    </div>
+                    <button type="button" onclick="applyVoucherCode('MHS20')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-[11px] font-extrabold cursor-pointer">
+                      Pakai Voucher
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- METODE PEMBAYARAN -->
+            <div>
+              <p class="text-xs font-extrabold text-slate-800 mb-2">Metode Pembayaran</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="selectPayMethod('QRIS')" class="pay-opt py-2.5 px-3 rounded-xl border-2 border-[#7A1F2E] bg-red-50/50 text-xs font-bold text-slate-900 text-left cursor-pointer">
+                  ● QRIS Instan
+                </button>
+                <button type="button" onclick="selectPayMethod('Pulsa')" class="pay-opt py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 text-left cursor-pointer">
+                  ○ Pulsa Utama
+                </button>
+              </div>
+            </div>
+
+            <!-- QR CONTOH (hanya ilustrasi, bukan kode pembayaran) -->
+            <div id="qris-panel" class="rounded-2xl border border-dashed border-red-300 bg-white p-4 text-center">
+              <p class="text-xs font-extrabold text-slate-900 mb-3">Scan QRIS (Simulasi)</p>
+              <svg class="w-40 h-40 mx-auto" viewBox="0 0 160 160" role="img" aria-label="Contoh QR, tidak bisa dipindai">
+                <rect x="12" y="12" width="34" height="34" fill="none" stroke="#7A1F2E" stroke-width="7"/><rect x="23" y="23" width="12" height="12" fill="#7A1F2E"/><rect x="114" y="12" width="34" height="34" fill="none" stroke="#7A1F2E" stroke-width="7"/><rect x="125" y="23" width="12" height="12" fill="#7A1F2E"/><rect x="12" y="114" width="34" height="34" fill="none" stroke="#7A1F2E" stroke-width="7"/><rect x="23" y="125" width="12" height="12" fill="#7A1F2E"/>
+                <rect x="20" y="62" width="120" height="36" rx="8" fill="#FAF3F3" stroke="#7A1F2E"/>
+                <text x="80" y="86" text-anchor="middle" font-size="18" font-weight="800" fill="#7A1F2E">QR DEMO</text>
+              </svg>
+              <p class="text-[11px] text-slate-500 mt-3">Contoh tampilan saja, tidak bisa dipakai membayar.</p>
+            </div>
+
+            <!-- RINGKASAN HARGA OTOMATIS -->
+            <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-200/80 space-y-1.5 text-xs">
+              <div class="flex justify-between text-slate-600">
+                <span>Harga Asli Paket</span>
+                <span id="summary-orig-price" class="font-bold text-slate-800">Rp 65.000</span>
+              </div>
+              <div class="flex justify-between text-emerald-700">
+                <span id="summary-discount-label">Potongan Promo / Voucher</span>
+                <span id="summary-discount-val" class="font-extrabold">- Rp 0</span>
+              </div>
+              <div class="flex justify-between items-center pt-2 border-t border-slate-200 text-sm">
+                <span class="font-extrabold text-slate-900">Total Bayar</span>
+                <span id="summary-final-price" class="text-xl font-extrabold text-[#7A1F2E]">Rp 65.000</span>
+              </div>
+            </div>
+
+            <button onclick="processPurchase()" class="w-full py-4 rounded-2xl bg-[#7A1F2E] hover:bg-[#4A0E1A] text-[#FFE08A] font-extrabold text-base shadow-lg shadow-red-200 cursor-pointer">
+              Bayar Sekarang
+            </button>
+          </div>
+
+          <!-- STEP B: ANIMASI STATUS SINKRONISASI REAL-TIME -->
+          <div id="checkout-step-sync" class="hidden py-3">
+            <div class="text-center mb-5">
+              <div id="sync-hero-icon" class="w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3 text-2xl font-extrabold">
+                ↻
+              </div>
+              <h3 id="sync-hero-title" class="text-xl font-extrabold text-slate-900">Menyinkronkan Paket...</h3>
+              <p id="sync-hero-sub" class="text-xs text-slate-500 mt-1">Mohon tunggu sebentar, sistem sedang memperbarui akun Anda.</p>
+            </div>
+
+            <!-- 3 Tahap Sinkronisasi Real-Time -->
+            <div class="space-y-2.5 mb-5">
+              <div id="sync-stage-1" class="flex items-center gap-3 p-3 rounded-2xl border border-slate-200 bg-slate-50 transition-all">
+                <span id="sync-dot-1" class="w-6 h-6 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-extrabold">1</span>
+                <span class="text-xs font-bold text-slate-700">Pembayaran Diterima</span>
+              </div>
+              <div id="sync-stage-2" class="flex items-center gap-3 p-3 rounded-2xl border border-slate-200 bg-slate-50 transition-all">
+                <span id="sync-dot-2" class="w-6 h-6 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-extrabold">2</span>
+                <span class="text-xs font-bold text-slate-700">Paket Diproses ke Sistem</span>
+              </div>
+              <div id="sync-stage-3" class="flex items-center gap-3 p-3 rounded-2xl border border-slate-200 bg-slate-50 transition-all">
+                <span id="sync-dot-3" class="w-6 h-6 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-extrabold">3</span>
+                <span class="text-xs font-bold text-slate-700">Kuota & Masa Aktif Tersinkronisasi</span>
+              </div>
+            </div>
+
+            <button
+              id="btn-back-home-after-sync"
+              onclick="finishAndGoHome()"
+              disabled
+              class="w-full py-4 rounded-2xl bg-slate-200 text-slate-400 font-extrabold text-sm transition-all cursor-not-allowed"
+            >
+              Menunggu Sinkronisasi...
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- =====================================================================
+           DRAWER / MODAL: RIWAYAT TRANSAKSI (AKSES CEPAT DARI BERANDA)
+      ====================================================================== -->
+      <div id="drawer-history" class="hidden absolute inset-0 bg-slate-900/60 backdrop-blur-xs z-30 flex items-end justify-center">
+        <div class="w-full bg-[#FAF7F5] rounded-t-[32px] p-5 shadow-2xl h-[78%] flex flex-col">
+          <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mb-3"></div>
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-900">Riwayat Transaksi</h3>
+              <p class="text-xs text-slate-500">Otomatis bertambah & tersinkronisasi</p>
+            </div>
+            <button onclick="closeHistoryDrawer()" class="w-9 h-9 rounded-full bg-white border border-slate-200 text-slate-600 font-bold text-sm cursor-pointer">✕</button>
+          </div>
+
+          <div id="history-list" class="flex-1 overflow-y-auto phone-scroll space-y-3 pr-1">
+            <!-- Diisi dinamis oleh JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast Notifikasi Ringan -->
+      <div id="toast-box" class="hidden absolute top-14 left-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl z-40 flex items-center justify-between">
+        <span id="toast-msg">Berhasil diperbarui</span>
+        <span class="text-emerald-400 font-bold">OK</span>
+      </div>
+
+    </main>
+
+    <!-- PANEL SAMPING: PANDUAN PENGUJIAN (USABILITY TESTING) -->
+    <aside class="w-full max-w-[392px] lg:max-w-xs bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-4">
+      <div>
+        <h2 class="font-extrabold text-slate-900 text-sm">Panduan Coba Prototype</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Cocok untuk demo presentasi & pengujian ke 5 responden.</p>
+      </div>
+
+      <ol class="space-y-2.5 text-xs text-slate-700 list-decimal list-inside">
+        <li>Pada <b>Layar 1</b>, ketik nomor HP, lalu klik <b>Kirim Kode OTP via WhatsApp</b> → klik <b>Isi Otomatis</b> (482910) → <b>Verifikasi & Masuk</b>.</li>
+        <li>Pada <b>Layar 2 (Beranda)</b>, cek <b>Masa Aktif</b> yang langsung tampil, rincian kuota, serta tombol <b>+ Perpanjang</b> atau 1 tombol utama <b>Beli Paket</b>.</li>
+        <li>Pada <b>Layar 3</b>, pilih paket apa saja, lalu coba ketik kode promo <b>HEMAT10</b>, <b>PROMO5K</b>, atau <b>MHS20</b> (atau klik <b>Pakai Voucher</b>).</li>
+        <li>Klik <b>Bayar Sekarang</b>, lihat animasi sinkronisasi 3 tahap, lalu klik <b>Kembali ke Beranda</b> untuk melihat kuota, masa aktif, pulsa, & riwayat langsung berubah.</li>
+      </ol>
+
+      <div class="bg-red-50/70 border border-red-100 rounded-2xl p-3.5 space-y-1.5">
+        <p class="text-xs font-extrabold text-[#7A1F2E]">Kode Promo Aktif untuk Testing:</p>
+        <p class="text-xs text-slate-700">• <b>HEMAT10</b> — Diskon Rp10.000</p>
+        <p class="text-xs text-slate-700">• <b>PROMO5K</b> — Diskon Rp5.000</p>
+        <p class="text-xs text-slate-700">• <b>MHS20</b> — Diskon 20%</p>
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE APLIKASI PROTOTYPE MYTELKOMSEL
+    // =========================================================================
+    const appState = {
+      phone: '0812-3456-7890',
+      otpMethod: 'wa',
+      pulsa: 50000,
+      activeDays: 30,
+      activeUntil: '28 Des 2026',
+      lastSyncTime: '15:55 WIB',
+      quotas: [
+        { name: 'Kuota Utama (Semua Jaringan)', remaining: 14.0, total: 15.0, color: 'bg-[#7A1F2E]' },
+        { name: 'Kuota Lifestyle / Nonton', remaining: 3.0, total: 5.0, color: 'bg-blue-600' }
+      ],
+      selectedPayment: 'QRIS',
+      selectedPackage: null,
+      appliedPromo: null, // { code, discountAmount, label }
+      history: [
+        {
+          id: 'TRX-8821',
+          title: 'Internet Sakti 15 GB',
+          category: 'Internet',
+          price: 'Rp 50.000',
+          promo: '-',
+          method: 'QRIS',
+          time: '25 Nov 2026, 10:15',
+          status: 'Tersinkronisasi'
+        }
+      ]
+    };
+
+    const promoCodes = {
+      HEMAT10: { type: 'fixed', value: 10000, label: 'Kode HEMAT10 (-Rp10.000)' },
+      PROMO5K: { type: 'fixed', value: 5000, label: 'Kode PROMO5K (-Rp5.000)' },
+      MHS20: { type: 'percent', value: 20, label: 'Kode MHS20 (Diskon 20%)' }
+    };
+
+    const packagesData = [
+      {
+        id: 'pkg-1',
+        category: 'internet',
+        tag: 'Internet Utama',
+        name: 'Internet Utama 25 GB',
+        validity: 'Masa berlaku 30 Hari',
+        priceNum: 65000,
+        breakdown: '20 GB Kuota Utama + 5 GB Kuota Nonton (24 Jam, semua jaringan)',
+        addMainGb: 20,
+        addLifestyleGb: 5,
+        addDays: 0
+      },
+      {
+        id: 'pkg-2',
+        category: 'validity',
+        tag: 'Perpanjang Masa Aktif',
+        name: 'Perpanjang Masa Aktif +30 Hari',
+        validity: 'Tambah 30 Hari Masa Aktif Kartu',
+        priceNum: 15000,
+        breakdown: 'Memperpanjang masa aktif kartu secara instan tanpa harus beli kuota besar',
+        addMainGb: 0,
+        addLifestyleGb: 0,
+        addDays: 30
+      },
+      {
+        id: 'pkg-3',
+        category: 'validity',
+        tag: 'Perpanjang Masa Aktif',
+        name: 'Perpanjang Masa Aktif +90 Hari',
+        validity: 'Tambah 90 Hari Masa Aktif Kartu',
+        priceNum: 35000,
+        breakdown: 'Perlindungan masa aktif kartu selama 3 bulan penuh',
+        addMainGb: 0,
+        addLifestyleGb: 0,
+        addDays: 90
+      },
+      {
+        id: 'pkg-4',
+        category: 'lifestyle',
+        tag: 'Kuota + Lifestyle',
+        name: 'Kuota Nonton & Musik 15 GB',
+        validity: 'Masa berlaku 30 Hari',
+        priceNum: 45000,
+        breakdown: '10 GB Kuota Utama + 5 GB Kuota Lifestyle (MAXstream, YouTube & Musik)',
+        addMainGb: 10,
+        addLifestyleGb: 5,
+        addDays: 0
+      },
+      {
+        id: 'pkg-5',
+        category: 'internet',
+        tag: 'Harian Praktis',
+        name: 'Kuota Cepat 5 GB',
+        validity: 'Masa berlaku 7 Hari',
+        priceNum: 20000,
+        breakdown: '5 GB Kuota Utama full 4G/5G tanpa pembagian waktu',
+        addMainGb: 5,
+        addLifestyleGb: 0,
+        addDays: 0
+      }
+    ];
+
+    // =========================================================================
+    // STEPPER USER FLOW (OTOMATIS MENYOROT LANGKAH AKTIF)
+    // =========================================================================
+    function setActiveFlowStep(stepNumber) {
+      for (let i = 1; i <= 4; i++) {
+        const card = document.getElementById(`flow-step-${i}`);
+        const num = document.getElementById(`flow-num-${i}`);
+        if (i === stepNumber) {
+          card.className = 'flow-step flex items-center gap-3 p-3 rounded-2xl border-2 border-[#7A1F2E] bg-red-50/70 text-left transition-all cursor-pointer shadow-xs';
+          num.className = 'w-7 h-7 shrink-0 rounded-full bg-[#7A1F2E] text-white text-xs font-extrabold flex items-center justify-center';
+          num.textContent = i;
+        } else if (i < stepNumber) {
+          card.className = 'flow-step flex items-center gap-3 p-3 rounded-2xl border border-emerald-200 bg-emerald-50/60 text-left transition-all cursor-pointer';
+          num.className = 'w-7 h-7 shrink-0 rounded-full bg-emerald-500 text-white text-xs font-extrabold flex items-center justify-center';
+          num.textContent = '✓';
+        } else {
+          card.className = 'flow-step flex items-center gap-3 p-3 rounded-2xl border border-slate-200 bg-slate-50 text-left transition-all cursor-pointer hover:bg-slate-100';
+          num.className = 'w-7 h-7 shrink-0 rounded-full bg-slate-200 text-slate-600 text-xs font-extrabold flex items-center justify-center';
+          num.textContent = i;
+        }
+      }
+    }
+
+    function jumpFlow(step) {
+      closeOtpModal();
+      closeCheckoutModal();
+      closeHistoryDrawer();
+      if (step === 1) navigateTo('login');
+      if (step === 2) navigateTo('home');
+      if (step === 3) navigateTo('shop', 'all');
+    }
+
+    // =========================================================================
+    // NAVIGASI ANTAR 3 LAYAR UTAMA
+    // =========================================================================
+    function navigateTo(screen, subCategory = 'all') {
+      ['login', 'home', 'shop'].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.add('hidden');
+      });
+      document.getElementById(`screen-${screen}`).classList.remove('hidden');
+
+      const statusBar = document.getElementById('status-bar');
+      if (screen === 'home') {
+        statusBar.className = 'px-6 pt-3 pb-2 flex items-center justify-between text-xs font-semibold z-20 bg-[#7A1F2E] text-white select-none';
+        setActiveFlowStep(2);
+        renderHomeData();
+      } else if (screen === 'shop') {
+        statusBar.className = 'px-6 pt-3 pb-2 flex items-center justify-between text-xs font-semibold z-20 bg-white text-slate-800 select-none';
+        setActiveFlowStep(3);
+        filterPackages(subCategory);
+      } else {
+        statusBar.className = 'px-6 pt-3 pb-2 flex items-center justify-between text-xs font-semibold z-20 bg-white text-slate-800 select-none';
+        setActiveFlowStep(1);
+      }
+    }
+
+    // =========================================================================
+    // LAYAR 1: LOGIN & OTP WHATSAPP (482910)
+    // =========================================================================
+    function selectOtpMethod(method) {
+      appState.otpMethod = method;
+      const waBtn = document.getElementById('otp-method-wa');
+      const smsBtn = document.getElementById('otp-method-sms');
+      const sendBtn = document.getElementById('btn-send-otp');
+
+      const on = 'rounded-xl py-2.5 text-xs font-bold text-center transition-all cursor-pointer border-2 border-[#7A1F2E] bg-red-50 text-[#7A1F2E]';
+      const off = 'rounded-xl py-2.5 text-xs font-bold text-center transition-all cursor-pointer border border-slate-200 bg-white text-slate-600';
+      waBtn.className = method === 'wa' ? on : off;
+      smsBtn.className = method === 'sms' ? on : off;
+      sendBtn.textContent = method === 'wa' ? 'Kirim Kode OTP via WhatsApp' : 'Kirim Kode OTP via SMS';
+      closeOtpModal();
+    }
+
+    function openOtpModal() {
+      const raw = document.getElementById('phone-input').value.trim();
+      const digits = raw.replace(/\D/g, '');
+      if (digits.length < 9 || digits.length > 14) {
+        showToast(raw ? 'Nomor belum valid, cek lagi ya.' : 'Isi nomor Telkomsel kamu dulu.');
+        document.getElementById('phone-input').focus({ preventScroll: true });
+        return;
+      }
+      appState.phone = raw;
+
+      document.getElementById('otp-modal-title').textContent =
+        appState.otpMethod === 'wa' ? 'Kode OTP Terkirim ke WhatsApp' : 'Kode OTP Terkirim ke SMS';
+      document.getElementById('otp-modal-sub').textContent = `Dikirim ke ${appState.phone}`;
+      document.getElementById('otp-modal-icon').textContent = appState.otpMethod === 'wa' ? 'WA' : 'SMS';
+      document.getElementById('modal-otp').classList.remove('hidden');
+      document.getElementById('btn-send-otp').classList.add('hidden');
+      document.getElementById('otp-1').focus({ preventScroll: true });
+    }
+
+    function closeOtpModal() {
+      document.getElementById('modal-otp').classList.add('hidden');
+      document.getElementById('btn-send-otp').classList.remove('hidden');
+    }
+
+    function autoFillOtp() {
+      ['4', '8', '2', '9', '1', '0'].forEach((digit, idx) => {
+        document.getElementById(`otp-${idx + 1}`).value = digit;
+      });
+    }
+
+    function verifyOtpAndEnter() {
+      const code = [1, 2, 3, 4, 5, 6].map(i => document.getElementById(`otp-${i}`).value).join('');
+      if (code.length < 6) {
+        autoFillOtp();
+      }
+      closeOtpModal();
+      navigateTo('home');
+      showToast('Login berhasil! Sesi tersimpan aman.');
+    }
+
+    // =========================================================================
+    // LAYAR 2: BERANDA RINGKAS & SINKRONISASI REAL-TIME
+    // =========================================================================
+    function formatRupiah(num) {
+      return 'Rp ' + Math.max(0, Math.round(num)).toLocaleString('id-ID');
+    }
+
+    function getCurrentTimeWIB() {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm} WIB`;
+    }
+
+    function renderHomeData() {
+      document.getElementById('display-phone').textContent = appState.phone;
+      document.getElementById('display-pulsa').textContent = formatRupiah(appState.pulsa);
+      document.getElementById('display-active-date').innerHTML = `
+        <span class="block text-lg font-extrabold text-slate-900 leading-tight whitespace-nowrap">${appState.activeUntil}</span>
+        <span class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-red-50 border border-red-100 text-[11px] font-bold text-[#7A1F2E] whitespace-nowrap">Sisa ${appState.activeDays} hari</span>`;
+      document.getElementById('sync-time-text').textContent = `Update terakhir: ${appState.lastSyncTime}`;
+
+      const totalGb = appState.quotas.reduce((acc, q) => acc + q.remaining, 0);
+      document.getElementById('display-total-quota').textContent = totalGb.toFixed(1).replace('.', ',') + ' GB';
+
+      const container = document.getElementById('quota-breakdown-list');
+      container.innerHTML = appState.quotas.map(q => {
+        const pct = Math.min(100, Math.round((q.remaining / q.total) * 100));
+        return `
+          <div class="bg-slate-50 rounded-2xl p-3.5 border border-slate-100">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-sm font-bold text-slate-800">${q.name}</span>
+              <span class="text-base font-extrabold text-slate-900">
+                ${q.remaining.toFixed(1).replace('.', ',')} <span class="text-xs font-medium text-slate-500">/ ${q.total} GB</span>
+              </span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full ${q.color} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (appState.history.length > 0) {
+        document.getElementById('latest-tx-title').textContent = appState.history[0].title;
+      }
+    }
+
+    function manualSync() {
+      const icon = document.getElementById('sync-icon');
+      icon.classList.remove('spin-once');
+      void icon.offsetWidth;
+      icon.classList.add('spin-once');
+
+      setTimeout(() => {
+        appState.lastSyncTime = getCurrentTimeWIB();
+        renderHomeData();
+        showToast('Kuota & masa aktif berhasil disinkronkan!');
+      }, 500);
+    }
+
+    // =========================================================================
+    // DRAWER RIWAYAT TRANSAKSI
+    // =========================================================================
+    function openHistoryDrawer() {
+      const list = document.getElementById('history-list');
+      list.innerHTML = appState.history.map(item => `
+        <div class="bg-white rounded-2xl p-4 shadow-xs border border-slate-200/80">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold text-slate-400">${item.id} • ${item.time}</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold border border-emerald-200">
+              ${item.status}
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">${item.title}</h4>
+              <p class="text-xs text-slate-500 mt-0.5">${item.category} • ${item.method}${item.promo !== '-' ? ' • ' + item.promo : ''}</p>
+            </div>
+            <p class="text-sm font-extrabold text-[#7A1F2E] shrink-0">${item.price}</p>
+          </div>
+        </div>
+      `).join('');
+      document.getElementById('drawer-history').classList.remove('hidden');
+    }
+
+    function closeHistoryDrawer() {
+      document.getElementById('drawer-history').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // LAYAR 3: BELI PAKET, KODE PROMO, VOUCHER & CHECKOUT
+    // =========================================================================
+    function filterPackages(category) {
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.className = 'cat-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-all cursor-pointer';
+      });
+      const activeBtn = document.getElementById(`cat-${category}`);
+      if (activeBtn) {
+        activeBtn.className = 'cat-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#7A1F2E] text-white shadow-sm transition-all cursor-pointer';
+      }
+
+      const filtered = category === 'all'
+        ? packagesData
+        : packagesData.filter(p => p.category === category);
+
+      const listEl = document.getElementById('package-list');
+      listEl.innerHTML = filtered.map(pkg => `
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200/80 flex flex-col gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${
+                pkg.category === 'validity'
+                  ? 'bg-amber-100 text-amber-800'
+                  : pkg.category === 'lifestyle'
+                  ? 'bg-blue-100 text-blue-800'
+                  : 'bg-red-50 text-[#7A1F2E]'
+              }">
+                ${pkg.tag}
+              </span>
+              <h3 class="text-base font-extrabold text-slate-900 mt-1.5">${pkg.name}</h3>
+              <p class="text-xs font-semibold text-slate-500 mt-0.5">${pkg.validity}</p>
+            </div>
+            <p class="text-lg font-extrabold text-[#7A1F2E] shrink-0">${formatRupiah(pkg.priceNum)}</p>
+          </div>
+
+          <p class="text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100 leading-relaxed">
+            ${pkg.breakdown}
+          </p>
+
+          <button
+            onclick="openCheckout('${pkg.id}')"
+            class="w-full py-3 rounded-xl bg-[#7A1F2E] hover:bg-[#4A0E1A] text-[#FFE08A] font-extrabold text-sm transition-all cursor-pointer"
+          >
+            Pilih Paket
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openCheckout(pkgId) {
+      const pkg = packagesData.find(p => p.id === pkgId);
+      if (!pkg) return;
+
+      appState.selectedPackage = pkg;
+      appState.appliedPromo = null;
+
+      document.getElementById('promo-input').value = '';
+      const fb = document.getElementById('promo-feedback');
+      fb.classList.add('hidden');
+      fb.textContent = '';
+
+      document.getElementById('checkout-badge').textContent = pkg.tag;
+      document.getElementById('checkout-pkg-name').textContent = pkg.name;
+      document.getElementById('checkout-pkg-desc').textContent = `${pkg.breakdown} • ${pkg.validity}`;
+
+      document.getElementById('checkout-step-pay').classList.remove('hidden');
+      document.getElementById('checkout-step-sync').classList.add('hidden');
+
+      updateCheckoutPricing();
+      document.getElementById('modal-checkout').classList.remove('hidden');
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('modal-checkout').classList.add('hidden');
+    }
+
+    function applyManualPromo() {
+      const code = document.getElementById('promo-input').value.trim().toUpperCase();
+      applyVoucherCode(code);
+    }
+
+    function applyVoucherCode(code) {
+      const pkg = appState.selectedPackage;
+      if (!pkg) return;
+
+      document.getElementById('promo-input').value = code;
+      const fb = document.getElementById('promo-feedback');
+      fb.classList.remove('hidden');
+
+      if (!code || !promoCodes[code]) {
+        appState.appliedPromo = null;
+        fb.className = 'text-[11px] font-bold mt-2 text-red-600';
+        fb.textContent = '✕ Kode promo tidak valid. Coba: HEMAT10, PROMO5K, atau MHS20.';
+        updateCheckoutPricing();
+        return;
+      }
+
+      const promo = promoCodes[code];
+      let discount = promo.type === 'percent'
+        ? Math.round((pkg.priceNum * promo.value) / 100)
+        : promo.value;
+
+      // Pastikan diskon tidak melebihi harga paket
+      discount = Math.min(discount, pkg.priceNum);
+
+      appState.appliedPromo = {
+        code,
+        discountAmount: discount,
+        label: promo.label
+      };
+
+      fb.className = 'text-[11px] font-bold mt-2 text-emerald-700';
+      fb.textContent = `✓ ${promo.label} berhasil diterapkan!`;
+      updateCheckoutPricing();
+    }
+
+    function updateCheckoutPricing() {
+      const pkg = appState.selectedPackage;
+      if (!pkg) return;
+
+      const discount = appState.appliedPromo ? appState.appliedPromo.discountAmount : 0;
+      const finalPrice = Math.max(0, pkg.priceNum - discount);
+
+      document.getElementById('summary-orig-price').textContent = formatRupiah(pkg.priceNum);
+      document.getElementById('summary-discount-label').textContent =
+        appState.appliedPromo ? `Potongan (${appState.appliedPromo.code})` : 'Potongan Promo / Voucher';
+      document.getElementById('summary-discount-val').textContent =
+        discount > 0 ? `- ${formatRupiah(discount)}` : '- Rp 0';
+      document.getElementById('summary-final-price').textContent = formatRupiah(finalPrice);
+    }
+
+    function selectPayMethod(method) {
+      appState.selectedPayment = method;
+      document.getElementById('qris-panel').classList.toggle('hidden', method !== 'QRIS');
+      document.querySelectorAll('.pay-opt').forEach(btn => {
+        if (btn.textContent.includes(method)) {
+          btn.className = 'pay-opt py-2.5 px-3 rounded-xl border-2 border-[#7A1F2E] bg-red-50/50 text-xs font-bold text-slate-900 text-left cursor-pointer';
+          btn.textContent = '● ' + btn.textContent.trim().slice(2);
+        } else {
+          btn.className = 'pay-opt py-2.5 px-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 text-left cursor-pointer';
+          btn.textContent = '○ ' + btn.textContent.trim().slice(2);
+        }
+      });
+    }
+
+    // =========================================================================
+    // PROSES BAYAR & ANIMASI SINKRONISASI REAL-TIME (STEP 4 USER FLOW)
+    // =========================================================================
+    function processPurchase() {
+      const pkg = appState.selectedPackage;
+      if (!pkg) return;
+
+      const discount = appState.appliedPromo ? appState.appliedPromo.discountAmount : 0;
+      const finalPrice = Math.max(0, pkg.priceNum - discount);
+
+      if (appState.selectedPayment === 'Pulsa' && appState.pulsa < finalPrice) {
+        showToast('Saldo pulsa tidak cukup, silakan pilih QRIS atau pakai voucher.');
+        return;
+      }
+
+      // Pindah ke langkah 4 pada User Flow
+      setActiveFlowStep(4);
+
+      // Tampilkan panel animasi sinkronisasi
+      document.getElementById('checkout-step-pay').classList.add('hidden');
+      document.getElementById('checkout-step-sync').classList.remove('hidden');
+
+      // Reset tampilan 3 tahap
+      const heroIcon = document.getElementById('sync-hero-icon');
+      const heroTitle = document.getElementById('sync-hero-title');
+      const heroSub = document.getElementById('sync-hero-sub');
+      const backBtn = document.getElementById('btn-back-home-after-sync');
+
+      heroIcon.className = 'w-16 h-16 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-3 text-2xl font-extrabold spin-once';
+      heroIcon.textContent = '↻';
+      heroTitle.textContent = 'Menyinkronkan Paket...';
+      heroSub.textContent = 'Sistem sedang memproses transaksi Anda secara real-time.';
+      backBtn.disabled = true;
+      backBtn.className = 'w-full py-4 rounded-2xl bg-slate-200 text-slate-400 font-extrabold text-sm transition-all cursor-not-allowed';
+      backBtn.textContent = 'Menunggu Sinkronisasi...';
+
+      [1, 2, 3].forEach(n => {
+        document.getElementById(`sync-stage-${n}`).className = 'flex items-center gap-3 p-3 rounded-2xl border border-slate-200 bg-slate-50 transition-all';
+        const dot = document.getElementById(`sync-dot-${n}`);
+        dot.className = 'w-6 h-6 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-extrabold';
+        dot.textContent = n;
+      });
+
+      const markStageDone = (n) => {
+        document.getElementById(`sync-stage-${n}`).className = 'flex items-center gap-3 p-3 rounded-2xl border border-emerald-200 bg-emerald-50 transition-all';
+        const dot = document.getElementById(`sync-dot-${n}`);
+        dot.className = 'w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-extrabold';
+        dot.textContent = '✓';
+      };
+
+      // Jalankan animasi bertahap
+      setTimeout(() => markStageDone(1), 400);
+      setTimeout(() => markStageDone(2), 1000);
+      setTimeout(() => {
+        markStageDone(3);
+
+        // Update state nyata (Pulsa, Kuota, Masa Aktif, Riwayat)
+        if (appState.selectedPayment === 'Pulsa') {
+          appState.pulsa -= finalPrice;
+        }
+        if (pkg.addMainGb > 0) {
+          appState.quotas[0].remaining += pkg.addMainGb;
+          appState.quotas[0].total += pkg.addMainGb;
+        }
+        if (pkg.addLifestyleGb > 0) {
+          appState.quotas[1].remaining += pkg.addLifestyleGb;
+          appState.quotas[1].total += pkg.addLifestyleGb;
+        }
+        if (pkg.addDays > 0) {
+          appState.activeDays += pkg.addDays;
+          appState.activeUntil = pkg.addDays === 30 ? '27 Jan 2027' : '28 Mar 2027';
+        }
+
+        appState.lastSyncTime = getCurrentTimeWIB();
+        appState.history.unshift({
+          id: 'TRX-' + Math.floor(1000 + Math.random() * 9000),
+          title: pkg.name,
+          category: pkg.tag,
+          price: formatRupiah(finalPrice),
+          promo: appState.appliedPromo ? appState.appliedPromo.code : '-',
+          method: appState.selectedPayment,
+          time: `Baru saja (${appState.lastSyncTime})`,
+          status: 'Tersinkronisasi'
+        });
+
+        heroIcon.className = 'w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-3 text-3xl font-extrabold';
+        heroIcon.textContent = '✓';
+        heroTitle.textContent = 'Pembelian & Sinkronisasi Berhasil!';
+        heroSub.textContent = `${pkg.name} sudah aktif dan langsung diperbarui di Beranda.`;
+
+        backBtn.disabled = false;
+        backBtn.className = 'w-full py-4 rounded-2xl bg-[#7A1F2E] hover:bg-[#4A0E1A] text-[#FFE08A] font-extrabold text-sm shadow-lg shadow-red-200 transition-all cursor-pointer';
+        backBtn.textContent = 'Kembali ke Beranda';
+      }, 1650);
+    }
+
+    function finishAndGoHome() {
+      closeCheckoutModal();
+      navigateTo('home');
+      showToast('Kuota, masa aktif & riwayat sudah ter-update!');
+    }
+
+    // =========================================================================
+    // TOAST & OTP INPUT AUTO-FOCUS
+    // =========================================================================
+    let toastTimer;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2600);
+    }
+
+    document.querySelectorAll('.otp-digit').forEach((input, idx, arr) => {
+      input.addEventListener('input', () => {
+        if (input.value.length === 1 && idx < arr.length - 1) {
+          arr[idx + 1].focus();
+        }
+      });
+    });
+
+    // Inisialisasi awal
+    renderHomeData();
+    filterPackages('all');
+  </script>
+</body>
+</html>
